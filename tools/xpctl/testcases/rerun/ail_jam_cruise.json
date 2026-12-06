@@ -1,0 +1,17 @@
+{
+  "name": "ail_jam_cruise",
+  "description": "巡航段副翼卡死，观察控制律能否用方向舵维持航向并落地",
+  "mission": {
+    "origin_icao": "LOWS", "origin_runway": "15",
+    "dest_icao": "LOWL", "dest_runway": "08",
+    "cruise_alt_ft": 6500
+  },
+  "faults": [
+    {"type": "ail_jam", "value": 6, "at_phase": "CRUISE"}
+  ],
+  "judge": {
+    "max_bank_deg": 40, "max_xt_m": 25, "ias_min_kt": 45, "ias_max_kt": 120,
+    "require_land": true
+  },
+  "timeout_min": 35
+}

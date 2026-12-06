@@ -1,0 +1,17 @@
+{
+  "name": "pitot_block_cruise",
+  "description": "巡航段堵塞空速管（空速指示失效），观察控制律在空速失效下的表现",
+  "mission": {
+    "origin_icao": "LOWS", "origin_runway": "15",
+    "dest_icao": "LOWL", "dest_runway": "08",
+    "cruise_alt_ft": 6500
+  },
+  "faults": [
+    {"type": "pitot_block", "value": 6, "at_phase": "CRUISE"}
+  ],
+  "judge": {
+    "max_bank_deg": 40, "max_xt_m": 25, "ias_min_kt": 45, "ias_max_kt": 120,
+    "require_land": false
+  },
+  "timeout_min": 35
+}

@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schema_version": 1,
+  "definitions": {
+    "state": {
+      "type": "object",
+      "required": ["seq", "sim_t", "schema_version", "xplane", "fps"],
+      "properties": {
+        "seq": {"type": "integer"},
+        "sim_t": {"type": "number", "unit": "s"},
+        "schema_version": {"type": "integer", "const": 1},
+        "xplane": {"type": "string", "enum": ["ready", "down"]},
+        "fps": {"type": "number", "unit": "fps"},
+        "phase": {"type": "string"},
+        "mode": {"type": "string"},
+        "on_ground": {"type": "boolean"},
+        "att": {
+          "type": "object",
+          "properties": {
+            "phi": {"type": "number", "unit": "deg"},
+            "theta": {"type": "number", "unit": "deg"},
+            "psi": {"type": "number", "unit": "deg"},
+            "p": {"type": "number", "unit": "deg/s"},
+            "q": {"type": "number", "unit": "deg/s"},
+            "r": {"type": "number", "unit": "deg/s"}
+          }
+        },
+        "pos": {
+          "type": "object",
+          "properties": {
+            "lat": {"type": "number"}, "lon": {"type": "number"},
+            "alt_msl_ft": {"type": "number", "unit": "ft"},
+            "agl_ft": {"type": "number", "unit": "ft"}
+          }
+        },
+        "vel": {
+          "type": "object",
+          "properties": {
+            "ias_kt": {"type": "number", "unit": "kt"},
+            "gs_kt": {"type": "number", "unit": "kt"},
+            "vs_fpm": {"type": "number", "unit": "fpm"}
+          }
+        },
+        "nav": {
+          "type": "object",
+          "properties": {
+            "heading_deg": {"type": "number", "unit": "deg"},
+            "track_deg": {"type": "number", "unit": "deg"}
+          }
+        },
+        "surf": {
+          "type": "object",
+          "properties": {
+            "ail": {"type": "number"}, "elev": {"type": "number"}, "rud": {"type": "number"},
+            "thr": {"type": "number"}, "flap": {"type": "number"}, "gear": {"type": "number"}
+          }
+        },
+        "mass": {
+          "type": "object",
+          "properties": {
+            "weight_kg": {"type": "number", "unit": "kg"},
+            "cg": {"type": "number"},
+            "fuel_kg": {"type": "number", "unit": "kg"}
+          }
+        },
+        "env": {
+          "type": "object",
+          "properties": {
+            "wind_kt": {"type": "number", "unit": "kt"},
+            "wind_dir_deg": {"type": "number", "unit": "deg"},
+            "turb": {"type": "number"},
+            "temp_c": {"type": "number", "unit": "degC"}
+          }
+        },
+        "faults": {"type": "object"},
+        "target": {
+          "type": "object",
+          "properties": {
+            "mode": {"type": "string"},
+            "alt_ft": {"type": "number", "unit": "ft"},
+            "spd_kt": {"type": "number", "unit": "kt"},
+            "hdg_deg": {"type": "number", "unit": "deg"}
+          }
+        },
+        "events_tail": {"type": "array", "items": {"$ref": "#/definitions/event"}},
+        "mission": {"type": ["object", "null"]}
+      }
+    },
+    "mission": {
+      "type": "object",
+      "required": ["request_id", "origin"],
+      "properties": {
+        "request_id": {"type": "string"},
+        "origin": {"$ref": "#/definitions/airport_runway"},
+        "destination": {"$ref": "#/definitions/airport_runway"},
+        "pattern": {
+          "type": ["object", "null"],
+          "properties": {
+            "airport": {"type": "string"},
+            "runway": {"type": "string"},
+            "alt_agl_ft": {"type": "number", "unit": "ft"},
+            "direction": {"type": "string", "enum": ["left", "right"]}
+          }
+        },
+        "cruise_alt_ft": {"type": "number", "unit": "ft"},
+        "climb_ias_kt": {"type": "number", "unit": "kt"},
+        "cruise_ias_kt": {"type": "number", "unit": "kt"},
+        "descent_ias_kt": {"type": "number", "unit": "kt"},
+        "approach_ias_kt": {"type": "number", "unit": "kt"},
+        "auto_land": {"type": "boolean"},
+        "weather": {"$ref": "#/definitions/weather"},
+        "replace": {"type": "boolean"}
+      }
+    },
+    "airport_runway": {
+      "type": "object",
+      "required": ["airport", "runway"],
+      "properties": {
+        "airport": {"type": "string", "minLength": 4, "maxLength": 4},
+        "runway": {"type": "string"}
+      }
+    },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "wind_kt": {"type": "number", "unit": "kt"},
+        "wind_dir_deg": {"type": "number", "unit": "deg"},
+        "gust_kt": {"type": "number", "unit": "kt"},
+        "rain": {"type": "number", "minimum": 0, "maximum": 1},
+        "visibility_km": {"type": "number", "unit": "km"},
+        "turb": {"type": "number", "minimum": 0, "maximum": 1},
+        "ceiling_ft": {"type": ["number", "null"], "unit": "ft"}
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": ["request_id", "type"],
+      "properties": {
+        "request_id": {"type": "string"},
+        "type": {"type": "string", "enum": ["set_target", "go_around", "abort", "hold", "handover", "reset"]},
+        "alt_ft": {"type": "number", "unit": "ft"},
+        "spd_kt": {"type": "number", "unit": "kt"},
+        "hdg_deg": {"type": "number", "unit": "deg"},
+        "resume": {"type": "boolean"},
+        "airport": {"type": "string"},
+        "runway": {"type": "string"}
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["seq", "kind", "sim_t"],
+      "properties": {
+        "seq": {"type": "integer"},
+        "kind": {"type": "string", "enum": ["PHASE", "WARN", "CRITICAL", "TOUCHDOWN", "STOPPED", "MISSION_START", "MISSION_END", "CTRL_SLOW", "CTRL_LOST", "CTRL_RESUME", "LOW_FPS", "FAULT"]},
+        "sim_t": {"type": "number", "unit": "s"},
+        "phase": {"type": "string"},
+        "msg": {"type": "string"},
+        "detail": {"type": "object"}
+      }
+    },
+    "udp_state": {
+      "type": "object",
+      "required": ["t", "seq", "sim_t", "dt"],
+      "properties": {
+        "t": {"const": "state"},
+        "seq": {"type": "integer"},
+        "sim_t": {"type": "number", "unit": "s"},
+        "dt": {"type": "number", "unit": "s"},
+        "att": {"$ref": "#/definitions/state/properties/att"},
+        "pos": {"$ref": "#/definitions/state/properties/pos"},
+        "vel": {"$ref": "#/definitions/state/properties/vel"},
+        "nav": {"$ref": "#/definitions/state/properties/nav"},
+        "surf": {"$ref": "#/definitions/state/properties/surf"},
+        "mass": {"$ref": "#/definitions/state/properties/mass"},
+        "env": {"$ref": "#/definitions/state/properties/env"},
+        "faults": {"type": "object"},
+        "target": {"$ref": "#/definitions/state/properties/target"},
+        "mission": {"type": ["object", "null"]},
+        "fps": {"type": "number"}
+      }
+    },
+    "udp_ctrl": {
+      "type": "object",
+      "required": ["t", "seq"],
+      "properties": {
+        "t": {"const": "ctrl"},
+        "seq": {"type": "integer"},
+        "ail": {"type": "number", "minimum": -1, "maximum": 1},
+        "elev": {"type": "number", "minimum": -1, "maximum": 1},
+        "rud": {"type": "number", "minimum": -1, "maximum": 1},
+        "thr": {"type": "number", "minimum": 0, "maximum": 1},
+        "flap": {"type": "number", "minimum": 0, "maximum": 1},
+        "gear": {"type": "number", "enum": [0, 1]},
+        "brake": {"type": "number", "minimum": 0, "maximum": 1},
+        "phase": {"type": "string"}
+      }
+    },
+    "mcp_start_mission": {
+      "type": "object",
+      "required": ["origin_icao", "origin_runway"],
+      "properties": {
+        "origin_icao": {"type": "string"},
+        "origin_runway": {"type": "string"},
+        "dest_icao": {"type": "string"},
+        "dest_runway": {"type": "string"},
+        "cruise_alt_ft": {"type": "number", "unit": "ft"},
+        "climb_ias_kt": {"type": "number", "unit": "kt"},
+        "cruise_ias_kt": {"type": "number", "unit": "kt"},
+        "descent_ias_kt": {"type": "number", "unit": "kt"},
+        "approach_ias_kt": {"type": "number", "unit": "kt"},
+        "auto_land": {"type": "boolean"},
+        "pattern": {"type": "boolean"},
+        "pattern_alt_agl_ft": {"type": "number", "unit": "ft"},
+        "pattern_dir": {"type": "string", "enum": ["left", "right"]}
+      }
+    }
+  }
+}

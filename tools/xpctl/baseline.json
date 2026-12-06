@@ -1,0 +1,11 @@
+{
+  "flight": "LOWS-LOWL_crosswind",
+  "date": "2026-12-05",
+  "controller": "ref_controller.py (external UDP)",
+  "touchdown_ias_kt": 40.7,
+  "touchdown_vs_fpm": -45,
+  "touchdown_xt_m": 0.5,
+  "landed": true,
+  "loop_ms_p50": 1.34,
+  "note": "外部 UDP 控制器成功起降的黄金基线指标（带 ~18kt 侧风、襟翼 0.33）。回归测试应对比这些指标。"
+}

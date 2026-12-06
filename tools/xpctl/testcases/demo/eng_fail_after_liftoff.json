@@ -1,0 +1,18 @@
+{
+  "name": "eng_fail_after_liftoff",
+  "description": "自然语言用例示例：离地 100ft 后 3s 注入单发失效，判恢复时间/包线（对应“离地 100 英尺后 3 秒单发失效，看恢复”）",
+  "mission": {
+    "origin_icao": "LOWS", "origin_runway": "15",
+    "dest_icao": "LOWL", "dest_runway": "08",
+    "cruise_alt_ft": 6500
+  },
+  "faults": [
+    {"type": "eng_fail", "value": 6,
+     "when": {"metric": "agl_ft", "op": ">=", "threshold": 100}, "delay_s": 3}
+  ],
+  "judge": {
+    "max_bank_deg": 40, "max_xt_m": 25, "ias_min_kt": 45, "ias_max_kt": 120,
+    "require_land": false
+  },
+  "timeout_min": 35
+}

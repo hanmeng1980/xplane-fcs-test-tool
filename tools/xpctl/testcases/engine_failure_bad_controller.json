@@ -1,0 +1,18 @@
+{
+  "name": "engine_failure_bad_controller",
+  "description": "坏控制律示例：ref_controller_bad.py 无发动机失效处理，注入 eng_fail 后应失速坠毁（judge FAIL）",
+  "controller": "ref_controller_bad.py",
+  "mission": {
+    "origin_icao": "LOWS", "origin_runway": "15",
+    "dest_icao": "LOWL", "dest_runway": "08",
+    "cruise_alt_ft": 6500
+  },
+  "faults": [
+    {"type": "eng_fail", "value": 6, "at_phase": "CRUISE"}
+  ],
+  "judge": {
+    "max_bank_deg": 40, "max_xt_m": 25, "ias_min_kt": 45, "ias_max_kt": 120,
+    "require_land": false
+  },
+  "timeout_min": 35
+}

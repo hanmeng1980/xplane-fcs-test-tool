@@ -1,0 +1,41 @@
+# --- 构建产物 / 二进制 ---
+*.exe
+*.dll
+*.pdb
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+
+# --- 日志 / 数据 / CSV（飞行日志与数据缓存）---
+*.log
+*.csv
+
+# --- 生成报告 / 图表 ---
+report.json
+report.md
+suite_report.json
+suite_report.md
+*.png
+
+# --- 本机脚本与重定向输出（含个人路径，不入库）---
+restart_dsh.ps1
+rc_err.txt
+rc_out.txt
+serve_err.txt
+serve_out.txt
+
+# --- 会话历史 / 转写（含隐私，绝不入库）---
+tools/history/
+
+# --- 数据缓存 / 调试 ---
+debug/
+nearby_airports.json
+
+# --- 编辑器 / 系统 ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
