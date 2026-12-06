@@ -90,6 +90,7 @@ class Controller:
         self.last_mode = "MISSION"
 
     def step(self, s):
+        """每帧处理：读状态 → 阶段迁移 → 横/纵向控制 → 返回控制量。"""
         # 等待编排层下发 mission 再起飞（否则 idle）
         if not s.get("mission"):
             return {"ail": 0, "elev": 0, "rud": 0, "thr": 0, "flap": 0, "gear": 1, "brake": 0, "phase": "IDLE"}
@@ -163,7 +164,7 @@ class Controller:
             self.flap_cmd = 0.0
         self.last_mode = mode
 
-        # 阶段迁移
+        # 阶段迁移：1=TAKEOFF 2=CLIMB 3=CRUISE 4=DESCENT 5=APPROACH 6=FLARE 7=ROLLOUT
         if self.phase == 1 and not ground:
             self.phase = 2
         if self.phase == 2 and elev_m >= cruise_m - 30:

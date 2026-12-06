@@ -18,6 +18,7 @@ report.md
 suite_report.json
 suite_report.md
 *.png
+!report/charts/*.png
 
 # --- 本机脚本与重定向输出（含个人路径，不入库）---
 restart_dsh.ps1
@@ -32,6 +33,14 @@ tools/history/
 # --- 数据缓存 / 调试 ---
 debug/
 nearby_airports.json
+
+# --- 过程文件（本机工作记录，不入库）---
+今日工作总结-*.md
+执行进度-*.md
+路线A-执行计划-*.md
+路线A-LLM高层+50Hz低层-规划.md
+AI资源调研-*.md
+本机配置清单.md
 
 # --- 编辑器 / 系统 ---
 .vscode/

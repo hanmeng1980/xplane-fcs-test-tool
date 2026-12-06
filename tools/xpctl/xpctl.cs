@@ -12,8 +12,28 @@ using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-// xpctl - X-Plane 12 closed-loop controller over UDP (RREF/DREF) + local Web API (REST v3)
-// modes: state | latency | takeoff | hold
+// ============================================================================
+// xpctl —— X-Plane 12 飞控测试工具的 IO 基座（C#，.NET Framework 4.8，csc 编译）
+//
+// 职责：把「X-Plane 12 的 UDP(RREF/DREF) + Web API(REST v3)」封装成稳定的控制接口，
+//       作为外部控制律（可替换）与模拟器之间的中转层。通讯接口是稳定资产，控制律可插拔。
+//
+// 运行模式（Main 按 argv 分派）：
+//   state    — 打印一次状态（诊断）
+//   latency  — 测量闭环时延
+//   takeoff / land / hold / nav — 内置控制律（黄金基线，历史遗留）
+//   serve    — ★ 正式模式：IO + UDP 状态流 + 看门狗 + REST + 故障注入（不含内嵌控制律）
+//
+// serve 模式接口：
+//   REST  :8090  /health /state /schema /events /wait /mission /command /fault /reset
+//   UDP   :8092  状态流（每 20 ms 一帧 JSON {"t":"state",...}，供外部控制器读取）
+//   UDP   :8091  控制回写（外部控制器 → xpctl → 转发 DREF 到 X-Plane）
+//   X-Plane :8086 Web API + :49000 UDP（RREF 订阅读状态、DREF 写舵面/故障）
+//
+// 单位契约（contract/README.md）：deg / ft / kt / fpm / NM / kg / hPa；内部几何用 SI。
+// 看门狗：控制器 250 ms 无回写 → 舵面回中（failsafe，防失控）。
+// 故障注入：/fault 端点，7 类故障映射到 X-Plane failure dataref（rel_*）。
+// ============================================================================
 class XpCtl
 {
     const string RestBase = "http://127.0.0.1:8086/api/v3";
@@ -1300,6 +1320,7 @@ class XpCtl
 
     static string FaultVal(string name) { lock (srvLock) { return faultState.ContainsKey(name) ? faultState[name].ToString("F0", CultureInfo.InvariantCulture) : "0"; } }
 
+    // 注入/清除故障：type→rel_* dataref 映射，value 6=失效、0=清除；更新 faultState 并发 FAULT 事件
     static void ApplyFault(string type, double value)
     {
         if (udp == null) return;
@@ -1354,6 +1375,7 @@ class XpCtl
         return m.Success ? double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : def;
     }
 
+    // 解析外部控制器回写的 ctrl JSON：缓存舵面/油门/襟翼/刹车 + 记 seq 与时间戳（看门狗据此判断掉线）
     static void HandleCtrl(string line)
     {
         var m = Regex.Match(line, "\"t\"\\s*:\\s*\"([a-z]+)\"");
@@ -1375,6 +1397,7 @@ class XpCtl
         catch { }
     }
 
+    // 组装 /state JSON 帧：读 RREF 状态 + 故障/目标/任务 + 序列号；该帧同时推 UDP 8092 给外部控制器
     static string BuildState(long seq, double t0ms)
     {
         double lat = udp.Get("sim/flightmodel/position/latitude");
@@ -1431,6 +1454,7 @@ class XpCtl
             ",\"target\":" + tgt + ",\"mission\":" + m + ",\"events_tail\":[]}";
     }
 
+    // serve 模式主循环：复位飞行 → 订阅 RREF → 清故障 → 50Hz 循环（收控制→建状态→发状态→写舵面→看门狗）→ CSV 日志
     static void Serve()
     {
         Console.WriteLine("serve: reset flight ...");
@@ -1578,6 +1602,7 @@ class XpCtl
         return Encoding.UTF8.GetString(ms.ToArray());
     }
 
+    // REST 路由：/health /state /schema /events /wait /mission /command /fault /reset（读 HTTP 请求体并分派）
     static void HandleHttp(TcpClient c)
     {
         var s = c.GetStream();
