@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ref_controller.py —— 外部参考控制器（黄金基线，完整 mission 版）。
+"""ref_controller.py —— 外部参考控制器（X-Plane 12 飞控验证测试工具 V1，黄金基线）。
 
 把原 xpctl.cs 的 Nav() 内环控制律移植为外部 UDP 进程：
   · 收 State：127.0.0.1:8092（xpctl 每 20 ms 推）

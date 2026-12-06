@@ -13,7 +13,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 
 // ============================================================================
-// xpctl —— X-Plane 12 飞控测试工具的 IO 基座（C#，.NET Framework 4.8，csc 编译）
+// xpctl —— X-Plane 12 飞控验证测试工具 V1 的 IO 基座（C#，.NET Framework 4.8，csc 编译）
 //
 // 职责：把「X-Plane 12 的 UDP(RREF/DREF) + Web API(REST v3)」封装成稳定的控制接口，
 //       作为外部控制律（可替换）与模拟器之间的中转层。通讯接口是稳定资产，控制律可插拔。

@@ -1,4 +1,4 @@
-# X-Plane 12 飞控验证测试工具
+# X-Plane 12 飞控验证测试工具 V1
 
 > X-Plane 12 flight-control verification/test tool: plug in your own closed-loop controller (external UDP process) and run fault-injection + assertion-based regression without learning to fly.
 

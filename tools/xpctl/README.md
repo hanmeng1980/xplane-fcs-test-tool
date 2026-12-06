@@ -1,4 +1,4 @@
-# xpctl — X-Plane 12 50 Hz 闭环控制器
+# X-Plane 12 飞控验证测试工具 V1 —— xpctl（IO 基座）
 
 单文件 C#（.NET Framework 4.8），通过 UDP RREF/DREF 读取状态、写入模拟摇杆轴，用本地 Web API（8086）做飞行初始化。
 

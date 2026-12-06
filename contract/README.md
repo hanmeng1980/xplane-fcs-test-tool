@@ -1,4 +1,4 @@
-# 路线 A · 接口契约（v1 冻结）
+# X-Plane 12 飞控验证测试工具 V1 —— 接口契约
 
 > 本文是 A/B/C 三车道共同遵守的**唯一真源**。改动需 bump `schema_version` 并同步 `schemas.json`。
 > 状态：Day 0 冻结。schema_version = 1。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""xplane_mcp.py —— X-Plane 飞控测试 MCP server（stdio）。
+"""xplane_mcp.py —— X-Plane 12 飞控验证测试工具 V1 的 MCP server（stdio）。
 
 把 DSH 的 mcp__xplane__* 工具调用翻译成 xpctl 的 HTTP（127.0.0.1:8090）。
 契约见 F:/模拟飞行/contract/README.md；无第三方依赖。
